@@ -1,0 +1,259 @@
+/*
+ * JaamSim Discrete Event Simulation
+ * Copyright (C) 2015 Ausenco Engineering Canada Inc.
+ * Copyright (C) 2018-2026 JaamSim Software Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.jaamsim.Graphics;
+
+import com.jaamsim.basicsim.Entity;
+import com.jaamsim.basicsim.GUIListener;
+import com.jaamsim.basicsim.JaamSimModel;
+import com.jaamsim.input.EntityInput;
+import com.jaamsim.input.Input;
+import com.jaamsim.input.InputAgent;
+import com.jaamsim.input.InputCallback;
+import com.jaamsim.input.Keyword;
+import com.jaamsim.math.Vec3d;
+import com.jaamsim.render.VisibilityInfo;
+import com.jaamsim.units.DistanceUnit;
+
+public class EntityLabel extends TextBasics {
+
+	@Keyword(description = "The name of an entity that is labelled by this EntityLabel.")
+	protected final EntityInput<DisplayEntity> targetEntity;
+
+	{
+		nameInput.setHidden(true);
+		parentInput.setHidden(true);
+		desc.setHidden(true);
+		attributeDefinitionList.setHidden(true);
+		namedExpressionInput.setHidden(true);
+		visibleViews.setHidden(true);
+		drawRange.setHidden(true);
+
+		targetEntity = new EntityInput<>(DisplayEntity.class, "TargetEntity", KEY_INPUTS, null);
+		targetEntity.setCallback(targetEntityCallback);
+		targetEntity.setHidden(true);
+		this.addInput(targetEntity);
+
+		relativeEntity.setHidden(true);
+		relativeEntity.setCallback(disabledInputCallback);
+
+		regionInput.setHidden(true);
+		regionInput.setCallback(disabledInputCallback);
+
+		textHeight.setCallback(textHeightCallback);
+	}
+
+	public EntityLabel() {}
+
+	public static EntityLabel getLabel(Entity ent) {
+		if (!(ent instanceof DisplayEntity))
+			return null;
+
+		// Is there a label with the correct name?
+		Entity label = ent.getChild("Label");
+
+		// Old ways in which labels were defined
+		if (label == null) // FIXME - remove when all labels have the correct name
+			label = ent.getJaamSimModel().getNamedEntity(ent.getName() + "_Label");
+		if (label == null)
+			label = ent.getJaamSimModel().getNamedEntity(ent.getName() + "_Label1");
+
+		if (label instanceof EntityLabel)
+			return (EntityLabel) label;
+
+		// Otherwise, search for a label with the correct target entity
+		// (Required when the entity's name has been changed)
+		for (EntityLabel lab : ent.getJaamSimModel().getClonesOfIterator(EntityLabel.class)) {
+			if (lab.getTarget() == ent)
+				return lab;
+		}
+		return null;
+	}
+
+	@Override
+	public void resetGraphics() {}
+
+	static final InputCallback targetEntityCallback = new InputCallback() {
+		@Override
+		public void callback(Entity ent, Input<?> inp) {
+			if (inp.getValue() == ent.getParent())
+				inp.reset();
+		}
+	};
+
+	static final InputCallback textHeightCallback = new InputCallback() {
+		@Override
+		public void callback(Entity ent, Input<?> inp) {
+			((EntityLabel)ent).resizeForText();
+		}
+	};
+
+	static final InputCallback disabledInputCallback = new InputCallback() {
+		@Override
+		public void callback(Entity ent, Input<?> inp) {
+			inp.reset();
+		}
+	};
+
+	@Override
+	public boolean isGraphicsNominal() {
+		return true;
+	}
+
+	@Override
+	public DisplayEntity getRelativeEntity() {
+		return getTarget();
+	}
+
+	@Override
+	public Region getCurrentRegion() {
+		DisplayEntity target = getTarget();
+		if (target == null)
+			return null;
+		return target.getCurrentRegion();
+	}
+
+	@Override
+	public boolean isRegionNominal() {
+		return true;
+	}
+
+	@Override
+	public String getText() {
+		if (isEditMode())
+			return super.getText();
+		Entity ent = getTarget();
+		if (ent == null || ent.getName() == null)
+			return "ERROR";
+		return ent.getLocalName();
+	}
+
+	@Override
+	public void setEditMode(boolean bool) {
+		updateForTargetNameChange();
+		super.setEditMode(bool);
+	}
+
+	@Override
+	public void acceptEdits() {
+		GUIListener gui = getJaamSimModel().getGUIListener();
+		if (gui == null)
+			return;
+		try {
+			// Rename both the target entity and the label
+			Entity ent = getTarget();
+			String localName = getText();
+			gui.renameEntity(ent, localName);
+			super.acceptEdits();
+		}
+		catch (Exception e) {
+			super.cancelEdits();
+			gui.invokeErrorDialogBox("Input Error", e.getMessage());
+		}
+	}
+
+	private DisplayEntity getTarget() {
+		if (!targetEntity.isDef())
+			return targetEntity.getValue();
+		if (getParent() instanceof DisplayEntity)
+			return (DisplayEntity) getParent();
+		return null;
+	}
+
+	public void updateForTargetNameChange() {
+		String targetName = getTarget().getLocalName();
+		setText(targetName);
+		this.resizeForText();
+	}
+
+	/**
+	 * Creates a label for the specified entity.
+	 * @param ent - entity to be labeled
+	 * @param undo - true if undo is to be enabled
+	 * @return label object
+	 */
+	public static EntityLabel createLabel(DisplayEntity ent) {
+
+		// Create the EntityLabel object
+		JaamSimModel simModel = ent.getJaamSimModel();
+		EntityLabel proto = EntityLabel.getLabel(ent.getPrototype());
+		EntityLabel label = InputAgent.defineEntityWithUniqueName(simModel, EntityLabel.class, proto, ent.getName() + ".Label", "", true);
+
+		// Set the label's position
+		InputAgent.applyVec3d(label, "Position", label.getDefaultPosition(), DistanceUnit.class);
+
+		// Set the label's size
+		label.resizeForText();
+
+		return label;
+	}
+
+	public Vec3d getDefaultPosition() {
+		DisplayEntity ent = getTarget();
+		double ypos = -0.15d;
+		if (!ent.usePointsInput())
+			ypos -= 0.5d*ent.getSize().y;
+		return new Vec3d(0.0d, ypos, 0.0d);
+	}
+
+	public static void showLabel(DisplayEntity ent, boolean bool) {
+		EntityLabel label = getLabel(ent);
+
+		// Does the label exist yet?
+		if (label == null) {
+			if (!bool)
+				return;
+			label = EntityLabel.createLabel(ent);
+		}
+
+		// Show or hide the label
+		if (label.getShowInput() == bool)
+			return;
+		InputAgent.applyBoolean(label, "Show", bool);
+	}
+
+	public static void showTemporaryLabel(DisplayEntity ent) {
+		EntityLabel label = getLabel(ent);
+		if (label == null) {
+			label = EntityLabel.createLabel(ent);
+			InputAgent.applyBoolean(label, "Show", false);
+		}
+	}
+
+	@Override
+	public boolean isDefault() {
+		if (getTarget() == null)
+			return true;
+		Vec3d pos = getDefaultPosition();
+		return getPosition().near3(pos) && super.isDefault();
+	}
+
+	@Override
+	public boolean getShow(double simTime) {
+		return (super.getShow(simTime) || getSimulation().isShowLabels())
+				&& getTarget() != null && getTarget().getShow(simTime) && getTarget().isMovable();
+	}
+
+	@Override
+	public VisibilityInfo getVisibilityInfo() {
+		DisplayEntity target = getTarget();
+		if (target == null)
+			return null;
+		return target.getVisibilityInfo();
+	}
+
+}

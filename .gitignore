@@ -1,0 +1,48 @@
+# Build artifacts
+build/
+dist/
+*.class
+*.jar
+!jar/*.jar
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.eggs/
+*.egg
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+*.tmp
+
+# Node
+node_modules/
+.next/
+
+# Docker
+*.pid
+
+# JaamSim build output
+jaamsim/build/
+
+# ERPNext
+erpnext/node_modules/
+erpnext/.next/
+erpnext/*.log

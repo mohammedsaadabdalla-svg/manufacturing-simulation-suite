@@ -1,0 +1,605 @@
+/* ============================================================
+   ERPNext CYBERPUNK DARK THEME
+   Drastically different layout: dark + top nav + glassmorphism
+   ============================================================ */
+
+/* --- 1. CSS VARIABLES OVERRIDE --- */
+:root {
+  --bg-color: #0a0a12;
+  --fg-color: #12121e;
+  --card-bg: rgba(18, 18, 30, 0.85);
+  --border-color: rgba(120, 80, 255, 0.15);
+  --text-color: #e0e0f0;
+  --text-light: #8888aa;
+  --text-muted: #555570;
+  --primary: #7c3aed;
+  --primary-light: #a78bfa;
+  --primary-dark: #5b21b6;
+  --green: #34d399;
+  --red: #f87171;
+  --orange: #fb923c;
+  --blue: #60a5fa;
+  --yellow: #fbbf24;
+  --shadow-base: 0 4px 24px rgba(0, 0, 0, 0.4);
+  --card-shadow: 0 8px 32px rgba(124, 58, 237, 0.08);
+  --border-radius-sm: 8px;
+  --border-radius-md: 12px;
+  --border-radius-lg: 16px;
+  --font-stack: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --gradient-1: linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%);
+  --gradient-2: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+  --gradient-3: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+  --glass-bg: rgba(18, 18, 30, 0.7);
+  --glass-border: rgba(120, 80, 255, 0.2);
+}
+
+/* --- 2. GLOBAL RESET & BASE --- */
+* { box-sizing: border-box; }
+
+body, .body {
+  background: var(--bg-color) !important;
+  color: var(--text-color) !important;
+  font-family: var(--font-stack) !important;
+  min-height: 100vh;
+}
+
+/* Animated background gradient */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(124, 58, 237, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(6, 182, 212, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(16, 185, 129, 0.04) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(124, 58, 237, 0.3); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(124, 58, 237, 0.5); }
+
+/* --- 3. HIDE LEFT SIDEBAR, CREATE TOP NAV --- */
+.sidebar-menu, .sidebar, #sidebar, .layout-side-section, .page-sidebar, .desk-sidebar {
+  display: none !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  opacity: 0 !important;
+  overflow: hidden !important;
+}
+
+.page-container {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+}
+
+/* Top Navbar */
+.navbar, .frappe-control .navbar, .page-head, .form-head, .page-header {
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border-bottom: 1px solid var(--glass-border) !important;
+  box-shadow: 0 1px 20px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Make header full width */
+.page-container .page-head {
+  margin-left: 0 !important;
+  width: 100% !important;
+}
+
+/* --- 4. NAVBAR ITEMS --- */
+.navbar .nav-item .nav-link,
+.navbar .dropdown-toggle,
+.page-sidebar .nav-link,
+.page-header .page-title h3,
+.page-header .page-title {
+  color: var(--text-color) !important;
+}
+
+.navbar .nav-item .nav-link:hover,
+.navbar .dropdown-toggle:hover {
+  color: var(--primary-light) !important;
+  background: rgba(124, 58, 237, 0.1) !important;
+}
+
+/* --- 5. CARDS & PANELS --- */
+.card, .form-card, .frappe-card, .widget-group,
+.panel, .frappe-control .like-disabled-input {
+  background: var(--card-bg) !important;
+  backdrop-filter: blur(12px) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--border-radius-md) !important;
+  box-shadow: var(--card-shadow) !important;
+}
+
+.card .card-header,
+.form-card .card-header {
+  background: rgba(124, 58, 237, 0.05) !important;
+  border-bottom: 1px solid var(--glass-border) !important;
+  color: var(--text-color) !important;
+}
+
+/* --- 6. FORM STYLING --- */
+.form-control, .input-with-feedback, .control-input-wrapper input,
+.form-group .control-input input, select.form-control,
+textarea.form-control, .frappe-control input,
+.frappe-control select, .frappe-control textarea {
+  background: rgba(10, 10, 18, 0.6) !important;
+  border: 1px solid rgba(120, 80, 255, 0.12) !important;
+  color: var(--text-color) !important;
+  border-radius: var(--border-radius-sm) !important;
+  transition: all 0.2s ease !important;
+}
+
+.form-control:focus, .input-with-feedback:focus,
+.control-input-wrapper input:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15) !important;
+  outline: none !important;
+}
+
+.form-control::placeholder { color: var(--text-muted) !important; }
+
+/* Labels */
+.form-group label, .control-label, .frappe-control label {
+  color: var(--text-light) !important;
+  font-weight: 500 !important;
+  font-size: 0.85rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Section breaks */
+.section-head, .form-section .section-head {
+  color: var(--primary-light) !important;
+  border-bottom: 1px solid var(--glass-border) !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 0.8rem !important;
+}
+
+/* Tab breaks */
+.form-tabs .nav-tabs .nav-link {
+  color: var(--text-light) !important;
+  border: none !important;
+  border-radius: var(--border-radius-sm) !important;
+  padding: 8px 16px !important;
+}
+
+.form-tabs .nav-tabs .nav-link.active {
+  background: var(--gradient-1) !important;
+  color: white !important;
+  font-weight: 600 !important;
+}
+
+.form-tabs .nav-tabs {
+  border-bottom: none !important;
+  gap: 4px;
+}
+
+/* Link fields (autocomplete) */
+.link-field .awesomespace,
+.autocomplete-dropdown, .link-field-results {
+  background: var(--fg-color) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--border-radius-sm) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) !important;
+}
+
+.link-field .link-option, .link-field .result-item {
+  color: var(--text-color) !important;
+}
+
+.link-field .link-option:hover, .link-field .result-item:hover {
+  background: rgba(124, 58, 237, 0.1) !important;
+  color: var(--primary-light) !important;
+}
+
+/* --- 7. BUTTONS --- */
+.btn-primary {
+  background: var(--gradient-1) !important;
+  border: none !important;
+  border-radius: var(--border-radius-sm) !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 0.85rem;
+  padding: 8px 20px !important;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3) !important;
+  transition: all 0.3s ease !important;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4) !important;
+  filter: brightness(1.1) !important;
+}
+
+.btn-secondary, .btn-default-light {
+  background: rgba(120, 80, 255, 0.1) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: var(--text-color) !important;
+  border-radius: var(--border-radius-sm) !important;
+}
+
+.btn-secondary:hover, .btn-default-light:hover {
+  background: rgba(120, 80, 255, 0.2) !important;
+  border-color: var(--primary) !important;
+}
+
+.btn-danger {
+  background: var(--red) !important;
+  border: none !important;
+}
+
+/* Custom action buttons on forms */
+.form-message .btn, .page-actions .btn {
+  border-radius: var(--border-radius-sm) !important;
+}
+
+/* --- 8. LIST VIEWS --- */
+.list-view .list-header, .list-header-row {
+  background: rgba(124, 58, 237, 0.08) !important;
+  border-bottom: 1px solid var(--glass-border) !important;
+  color: var(--primary-light) !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.5px;
+}
+
+.list-row, .list-row .result-row,
+.list-item-container .list-item {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(120, 80, 255, 0.06) !important;
+  color: var(--text-color) !important;
+  transition: all 0.2s ease !important;
+}
+
+.list-row:hover, .list-row .result-row:hover,
+.list-item-container .list-item:hover {
+  background: rgba(124, 58, 237, 0.06) !important;
+  border-radius: var(--border-radius-sm) !important;
+}
+
+.list-row .level-left .list-subject,
+.list-item .list-item-content {
+  color: var(--text-color) !important;
+}
+
+/* Status indicators */
+.indicator-pill, .indicator {
+  border-radius: 20px !important;
+  font-weight: 600 !important;
+  font-size: 0.7rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 3px 10px !important;
+}
+
+.indicator-pill.orange, .indicator.orange { background: rgba(251, 146, 60, 0.15) !important; color: var(--orange) !important; }
+.indicator-pill.green, .indicator.green { background: rgba(52, 211, 153, 0.15) !important; color: var(--green) !important; }
+.indicator-pill.red, .indicator.red { background: rgba(248, 113, 113, 0.15) !important; color: var(--red) !important; }
+.indicator-pill.blue, .indicator.blue { background: rgba(96, 165, 250, 0.15) !important; color: var(--blue) !important; }
+.indicator-pill.grey, .indicator.grey { background: rgba(136, 136, 170, 0.15) !important; color: var(--text-light) !important; }
+
+/* --- 9. DASHBOARD --- */
+.page-body { background: transparent !important; }
+
+.dashboard-section .section-title {
+  color: var(--text-color) !important;
+  font-weight: 700 !important;
+  font-size: 1.1rem;
+}
+
+.dashboard-list-item {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--border-radius-sm) !important;
+  padding: 12px 16px !important;
+  margin-bottom: 8px;
+}
+
+.dashboard-chart .chart-wrapper {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--border-radius-md) !important;
+  padding: 16px !important;
+}
+
+/* Number cards */
+.number-card {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--border-radius-md) !important;
+  padding: 20px !important;
+  box-shadow: var(--card-shadow) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.number-card:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 12px 36px rgba(124, 58, 237, 0.12) !important;
+}
+
+.number-card .number-card-platform .value {
+  color: var(--primary-light) !important;
+  font-weight: 700 !important;
+  font-size: 1.8rem !important;
+}
+
+.number-card .number-card-platform .title {
+  color: var(--text-light) !important;
+  font-size: 0.8rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* --- 10. DIALOGS & MODALS --- */
+.modal-content, .frappe-dialog .modal-content {
+  background: var(--fg-color) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--border-radius-lg) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5) !important;
+}
+
+.modal-header {
+  background: rgba(124, 58, 237, 0.05) !important;
+  border-bottom: 1px solid var(--glass-border) !important;
+  border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0 !important;
+}
+
+.modal-title { color: var(--text-color) !important; font-weight: 600 !important; }
+
+.modal-body { color: var(--text-color) !important; }
+
+.modal-footer {
+  border-top: 1px solid var(--glass-border) !important;
+}
+
+/* --- 11. WORKSPACE / HOME --- */
+.workspace-section, .frappe-list, .page-container .page-body {
+  background: transparent !important;
+}
+
+/* Shortcut cards on home */
+.shortcut-widget-box {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--border-radius-md) !important;
+  transition: all 0.2s ease !important;
+}
+
+.shortcut-widget-box:hover {
+  border-color: var(--primary) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.1) !important;
+}
+
+.shortcut-widget-box .shortcut-icon {
+  background: var(--gradient-1) !important;
+  border-radius: var(--border-radius-sm) !important;
+  color: white !important;
+}
+
+.shortcut-widget-box .shortcut-title {
+  color: var(--text-color) !important;
+  font-weight: 600 !important;
+}
+
+.shortcut-widget-box .shortcut-description {
+  color: var(--text-light) !important;
+}
+
+/* --- 12. FILTER BAR --- */
+.filter-list .filter-box, .list-filter-area {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--border-radius-sm) !important;
+  padding: 12px !important;
+}
+
+/* Filter tags */
+.filter-tag {
+  background: rgba(124, 58, 237, 0.1) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 20px !important;
+  color: var(--primary-light) !important;
+  padding: 4px 12px !important;
+}
+
+/* --- 13. DESK-SPECIFIC SIDEBAR (App sidebar) --- */
+.desk-sidebar .sidebar-label,
+.desk-sidebar .sidebar-item-label {
+  color: var(--text-light) !important;
+  text-transform: uppercase;
+  font-size: 0.7rem !important;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.desk-sidebar .sidebar-item {
+  color: var(--text-color) !important;
+  border-radius: var(--border-radius-sm) !important;
+  padding: 8px 12px !important;
+  transition: all 0.2s ease !important;
+}
+
+.desk-sidebar .sidebar-item:hover {
+  background: rgba(124, 58, 237, 0.1) !important;
+  color: var(--primary-light) !important;
+}
+
+.desk-sidebar .sidebar-item.active {
+  background: var(--gradient-1) !important;
+  color: white !important;
+}
+
+/* --- 14. DROPDOWN MENUS --- */
+.dropdown-menu, .frappe-control .dropdown-menu {
+  background: var(--fg-color) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--border-radius-sm) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
+  padding: 4px !important;
+}
+
+.dropdown-item {
+  color: var(--text-color) !important;
+  border-radius: 6px !important;
+  padding: 8px 12px !important;
+  transition: all 0.15s ease !important;
+}
+
+.dropdown-item:hover {
+  background: rgba(124, 58, 237, 0.1) !important;
+  color: var(--primary-light) !important;
+}
+
+/* --- 15. TOAST NOTIFICATIONS --- */
+.toast-message, .frappe-alert {
+  background: var(--fg-color) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--border-radius-sm) !important;
+  color: var(--text-color) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* --- 16. PRINT & PDF --- */
+.print-format {
+  background: white !important;
+  color: #333 !important;
+}
+
+/* --- 17. POS SPECIFIC --- */
+.point-of-sale .pos-bill {
+  background: var(--fg-color) !important;
+  border-left: 1px solid var(--glass-border) !important;
+}
+
+.point-of-sale .item-container {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+}
+
+.pos-keyboard .numpad-btn {
+  background: rgba(124, 58, 237, 0.1) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: var(--text-color) !important;
+  border-radius: var(--border-radius-sm) !important;
+}
+
+.pos-keyboard .numpad-btn:hover {
+  background: rgba(124, 58, 237, 0.2) !important;
+}
+
+/* --- 18. TIMELINE & ACTIVITY --- */
+.timeline-item .timeline-badge {
+  background: var(--gradient-1) !important;
+  border-radius: 50% !important;
+  width: 10px !important;
+  height: 10px !important;
+}
+
+.timeline-item .timeline-head {
+  color: var(--text-color) !important;
+}
+
+.timeline-item .timeline-content {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--border-radius-sm) !important;
+}
+
+/* --- 19. PAGES: LOGIN --- */
+.for-login {
+  background: var(--bg-color) !important;
+}
+
+.page-card {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--border-radius-lg) !important;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3) !important;
+}
+
+.page-card .page-card-head {
+  color: var(--text-color) !important;
+}
+
+/* --- 20. RESPONSIVE --- */
+@media (max-width: 768px) {
+  .page-container { margin-left: 0 !important; }
+  .list-row .level-left { flex-wrap: wrap; }
+}
+
+/* --- 21. FORM STATUS BAR (Submit/Save) --- */
+.page-actions .btn-primary,
+.page-actions .btn-success {
+  background: var(--gradient-1) !important;
+}
+
+.form-message {
+  border-radius: var(--border-radius-sm) !important;
+}
+
+/* Saved/Draft/Submitted badges */
+.submittable .page-status {
+  background: rgba(124, 58, 237, 0.1) !important;
+  color: var(--primary-light) !important;
+  border-radius: 20px !important;
+  padding: 4px 12px !important;
+}
+
+/* --- 22. ANIMATIONS --- */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page-body, .page-container .page-body {
+  animation: fadeIn 0.3s ease;
+}
+
+/* --- 23. TREE VIEW --- */
+.tree-node .tree-label {
+  color: var(--text-color) !important;
+}
+
+.tree-node:hover > .tree-label {
+  background: rgba(124, 58, 237, 0.1) !important;
+}
+
+.tree-node.active > .tree-label {
+  background: var(--gradient-1) !important;
+  color: white !important;
+}
+
+/* --- 24. HEADING & PAGE TITLE --- */
+.page-title h3, .page-header .page-title h3,
+.page-title .page-title-text {
+  color: var(--text-color) !important;
+  font-weight: 700 !important;
+}
+
+/* Breadcrumb */
+.page-breadcrumbs, .breadcrumb-item a {
+  color: var(--text-light) !important;
+}
+
+.page-breadcrumbs .breadcrumb-item.active {
+  color: var(--primary-light) !important;
+}
+
+/* --- 25. TOOLTIP --- */
+.tooltip-inner {
+  background: var(--fg-color) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: var(--text-color) !important;
+  border-radius: var(--border-radius-sm) !important;
+}
