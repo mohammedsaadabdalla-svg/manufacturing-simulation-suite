@@ -46,3 +46,47 @@ jaamsim/build/
 erpnext/node_modules/
 erpnext/.next/
 erpnext/*.log
+
+# Python (additional)
+*.py[cod]
+*.pyd
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage
+.coverage.*
+htmlcov/
+.ipynb_checkpoints/
+pip-wheel-metadata/
+
+# Virtual environments (additional)
+.venv*/
+venv*/
+ENV/
+
+# OS/IDE (additional)
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.example.json
+.idea_modules/
+*.iml
+*.sublime-workspace
+*.sublime-project
+
+# Environment/local config
+.env
+.env.*
+!.env.example
+
+# Common temp/backup files
+*.bak
+*.orig
+*.rej
+*.tmp
+*.temp
+
+# Simulation/build outputs (common)
+*.autosave
+*.log.*
